@@ -5,7 +5,8 @@ import SignupPage from "./pages/SignupPage";
 import Homepage from "./pages/Homepage";
 import SignInPage from "./pages/SigninPage";
 import Dashboard from "./pages/Dashboard";
-import { logout } from "./services/authService";
+import { logout } from "./services/authService";4
+
 
 function App() {
   function  getUserFromToken (){
