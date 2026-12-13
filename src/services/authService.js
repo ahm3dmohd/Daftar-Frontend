@@ -2,7 +2,7 @@
 import api from './api'
 
 async function signUp(formData){
-    await api.post('/auth/sign-up',formData)
+        await api.post('/companies',formData)
 }
 
 async function signIn(formData){

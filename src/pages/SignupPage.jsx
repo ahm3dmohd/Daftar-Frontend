@@ -5,79 +5,86 @@ import { signUp } from "../services/authService";
 function Signup() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    username: "",
-    password: "",
-    passwordConf: "",
+    name: "",
+    company_code: "",
+    owner_name: "",
+    owner_email: "",
+    address: "",
+    currency: "BHD",
+    receipt_footer: "",
+    logo: "",
   });
-  const [ submitting, setSubmitting ] = useState(false)
 
-  const { username, password, passwordConf } = formData;
-
-  function handleChange(event){
+  function handleChange(event) {
     setError("");
     setFormData({ ...formData, [event.target.name]: event.target.value });
-
   }
 
-
-  async function handleSubmit(event){
+  async function handleSubmit(event) {
     event.preventDefault();
     try {
-      setSubmitting(true)
+      setSubmitting(true);
       await signUp(formData);
-      navigate('/sign-in')
+      setMessage("Your company was registered. Please wait for the admin to approve it.");
     } catch (err) {
-      setError(err.response.data.message);
-      setSubmitting(false)
+      setError(err?.response?.data?.message || "Unable to register company.");
+      setSubmitting(false);
     }
   }
 
-  function isFormInvalid(){
-    return !(username && password && password === passwordConf);
-  };
+  if (message) {
+    return (
+      <main>
+        <h1>Register Company</h1>
+        <p>{message}</p>
+        <button onClick={() => navigate("/")}>Back to Home</button>
+      </main>
+    );
+  }
 
   return (
     <main>
-      <h1>Sign Up</h1>
+      <h1>Register Company</h1>
       <p className="error">{error}</p>
       <form onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="username">Username:</label>
-          <input
-            type="text"
-            id="username"
-            value={username}
-            name="username"
-            onChange={handleChange}
-            required
-          />
+          <label htmlFor="name">Company Name:</label>
+          <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} required />
         </div>
         <div>
-          <label htmlFor="password">Password:</label>
-          <input
-            type="password"
-            id="password"
-            value={password}
-            name="password"
-            onChange={handleChange}
-            required
-          />
+          <label htmlFor="company_code">Company Code:</label>
+          <input type="text" id="company_code" name="company_code" value={formData.company_code} onChange={handleChange} required />
         </div>
         <div>
-          <label htmlFor="confirm">Confirm Password:</label>
-          <input
-            type="password"
-            id="confirm"
-            value={passwordConf}
-            name="passwordConf"
-            onChange={handleChange}
-            required
-          />
+          <label htmlFor="owner_name">Owner Name:</label>
+          <input type="text" id="owner_name" name="owner_name" value={formData.owner_name} onChange={handleChange} required />
         </div>
         <div>
-          <button disabled={isFormInvalid() || submitting}>{submitting ? 'Signing up...' : 'Sign Up'}</button>
-          <button onClick={() => navigate("/")}>Cancel</button>
+          <label htmlFor="owner_email">Owner Email:</label>
+          <input type="email" id="owner_email" name="owner_email" value={formData.owner_email} onChange={handleChange} required />
+        </div>
+        <div>
+          <label htmlFor="address">Address:</label>
+          <input type="text" id="address" name="address" value={formData.address} onChange={handleChange} required />
+        </div>
+        <div>
+          <label htmlFor="currency">Currency:</label>
+          <input type="text" id="currency" name="currency" value={formData.currency} onChange={handleChange} required />
+        </div>
+        <div>
+          <label htmlFor="receipt_footer">Receipt Footer:</label>
+          <input type="text" id="receipt_footer" name="receipt_footer" value={formData.receipt_footer} onChange={handleChange} required />
+        </div>
+        <div>
+          <label htmlFor="logo">Logo URL (optional):</label>
+          <input type="text" id="logo" name="logo" value={formData.logo} onChange={handleChange} />
+        </div>
+        <div>
+          <button type="submit" disabled={submitting}>{submitting ? "Registering..." : "Register"}</button>
+          <button type="button" onClick={() => navigate("/")}>Cancel</button>
         </div>
       </form>
     </main>
