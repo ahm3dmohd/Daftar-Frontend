@@ -1,29 +1,25 @@
-import api from "./api";
+import api from './api'
 
-export async function getAllOrders(options) {
-  const response = await api.get("/orders", options);
-  if (!Array.isArray(response.data)) throw new Error("Unexpected order history response.");
-  return response.data;
+export async function getAllOrders() {
+    const response = await api.get('/orders');
+    return response.data;
+}
+
+export async function getOrderById(id) {
+    const response = await api.get(`/orders/${id}`);
+    return response.data;
 }
 
 export async function createOrder(orderData) {
-  const response = await api.post("/orders", orderData);
-  if (!response.data.order || !response.data.order._id) {
-    throw new Error("The server did not confirm the saved order.");
-  }
-  return response.data.order;
+    const response = await api.post('/orders', orderData);
+    return response.data;
+}
+export async function deleteOrder(id) {
+    const response = await api.delete(`/orders/${id}`);
+    return response.data;
 }
 
-export async function getReceipt(id) {
-  try {
-    const response = await api.get(`/orders/${id}/receipt`, { responseType: "blob" });
-    if (!response.data.type.includes("pdf")) throw new Error("The server did not return a PDF receipt.");
+export async function generateReceipt(id) {
+    const response = await api.get(`/orders/${id}/receipt`);
     return response.data;
-  } catch (error) {
-    if (error.response && error.response.data instanceof Blob) {
-      try { error.response.data = JSON.parse(await error.response.data.text()); }
-      catch { /* Keep the original error if the body is not JSON. */ }
-    }
-    throw error;
-  }
 }
