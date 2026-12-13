@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import ProductCatalog from "../components/ProductCatalog";
 import OrderSummary from "../components/OrderSummary";
 import { getAllPosSessions, createPosSession, closePosSession } from "../services/posServices";
 import { createOrder, getAllOrders, getReceipt } from "../services/orderService";
