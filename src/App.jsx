@@ -5,11 +5,12 @@ import SignupPage from "./pages/SignupPage";
 import Homepage from "./pages/Homepage";
 import SignInPage from "./pages/SigninPage";
 import Dashboard from "./pages/Dashboard";
-import { logout } from "./services/authService";4
+import { logout } from "./services/authService";
+import PosPage from "./pages/PosPage";
 
 
 function App() {
-  function  getUserFromToken (){
+  function getUserFromToken() {
     const token = localStorage.getItem("token");
 
     if (!token) return null;
@@ -35,6 +36,10 @@ function App() {
         <Route
           path="/dashboard"
           element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
+        />
+        <Route 
+          path="/pos"
+          element={user ? <PosPage user={user} /> : <Navigate to="/sign-in" />}
         />
       </Routes>
     </div>
