@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
-import { getProducts } from "../services/productService";
+import { getProducts, createProduct, updateProduct, archiveProduct } from "../services/productService";
+import { getCategories } from "../services/categoryService";
+import ProductForm from "../components/ProductForm";
 
 function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
+  const [categories, setCategories] = useState([]);
+  // null = no form, "new" = add form, a product = edit form
+  const [editing, setEditing] = useState(null);
 
   async function loadProducts(text) {
     try {
@@ -16,16 +21,43 @@ function ProductsPage() {
     }
   }
 
-  // load all products once when the page opens
+  // load products and categories once when the page opens
   useEffect(() => {
     getProducts()
       .then((data) => setProducts(data))
       .catch(() => setError("Unable to load products."));
+
+    getCategories()
+      .then((data) => setCategories(data))
+      .catch(() => setError("Unable to load categories."));
   }, []);
 
   function handleSearch(event) {
     event.preventDefault();
     loadProducts(search);
+  }
+
+  async function handleSave(formData) {
+    try {
+      if (editing === "new") {
+        await createProduct(formData);
+      } else {
+        await updateProduct(editing._id, formData);
+      }
+      setEditing(null);
+      loadProducts(search);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Unable to save product.");
+    }
+  }
+
+  async function handleArchive(id) {
+    try {
+      await archiveProduct(id);
+      loadProducts(search);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Unable to archive product.");
+    }
   }
 
   // cashiers do not get the cost field from the backend
@@ -47,6 +79,19 @@ function ProductsPage() {
 
       {error && <p>{error}</p>}
 
+      {editing ? (
+        <ProductForm
+          // key resets the form when we switch to another product
+          key={editing === "new" ? "new" : editing._id}
+          product={editing === "new" ? null : editing}
+          categories={categories}
+          onSave={handleSave}
+          onCancel={() => setEditing(null)}
+        />
+      ) : (
+        <button onClick={() => setEditing("new")}>Add product</button>
+      )}
+
       {products.length === 0 ? (
         <p>No products found.</p>
       ) : (
@@ -60,6 +105,7 @@ function ProductsPage() {
               <th>Price (SAR)</th>
               <th>Tax %</th>
               <th>Quantity</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -74,6 +120,10 @@ function ProductsPage() {
                 <td>
                   {product.quantity}
                   {product.quantity <= product.reorder_level && " (low)"}
+                </td>
+                <td>
+                  <button onClick={() => setEditing(product)}>Edit</button>
+                  <button onClick={() => handleArchive(product._id)}>Archive</button>
                 </td>
               </tr>
             ))}
