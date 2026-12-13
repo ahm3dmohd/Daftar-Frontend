@@ -16,8 +16,11 @@ function ProductsPage() {
     }
   }
 
+  // load all products once when the page opens
   useEffect(() => {
-    loadProducts();
+    getProducts()
+      .then((data) => setProducts(data))
+      .catch(() => setError("Unable to load products."));
   }, []);
 
   function handleSearch(event) {
