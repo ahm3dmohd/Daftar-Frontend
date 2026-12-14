@@ -8,6 +8,10 @@ function Navbar({ user, handleLogout }) {
       ? 
       (<>
         <Link to='/dashboard'>Dashboard</Link>
+        <Link to='/products'>Products</Link>
+        <Link to='/categories'>Categories</Link>
+        <Link to='/stock-movements'>Stock Movements</Link>
+        <Link to='/inventory'>Inventory</Link>
       <button onClick={handleLogout}>Sign Out</button>
       </>) : 
       (<>
