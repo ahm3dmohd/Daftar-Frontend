@@ -10,6 +10,7 @@ import PosPage from "./pages/PosPage";
 import ProductsPage from "./pages/ProductsPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import StockMovementsPage from "./pages/StockMovementsPage";
+import InventoryDashboardPage from "./pages/InventoryDashboardPage";
 
 
 function App() {
@@ -55,6 +56,10 @@ function App() {
         <Route
           path="/stock-movements"
           element={user ? <StockMovementsPage /> : <Navigate to="/sign-in" />}
+        />
+        <Route
+          path="/inventory"
+          element={user ? <InventoryDashboardPage /> : <Navigate to="/sign-in" />}
         />
       </Routes>
     </div>
