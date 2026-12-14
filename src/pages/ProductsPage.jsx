@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { getProducts, createProduct, updateProduct, archiveProduct } from "../services/productService";
+import { getProducts, createProduct, updateProduct, archiveProduct, receiveStock, adjustStock } from "../services/productService";
 import { getCategories } from "../services/categoryService";
 import ProductForm from "../components/ProductForm";
+import StockForm from "../components/StockForm";
 
 function ProductsPage() {
   const [products, setProducts] = useState([]);
@@ -10,6 +11,8 @@ function ProductsPage() {
   const [categories, setCategories] = useState([]);
   // null = no form, "new" = add form, a product = edit form
   const [editing, setEditing] = useState(null);
+  // null = no stock form, otherwise { product, kind: "receive" or "adjust" }
+  const [stock, setStock] = useState(null);
 
   async function loadProducts(text) {
     try {
@@ -48,6 +51,20 @@ function ProductsPage() {
       loadProducts(search);
     } catch (err) {
       setError(err?.response?.data?.message || "Unable to save product.");
+    }
+  }
+
+  async function handleStockSave(formData) {
+    try {
+      if (stock.kind === "receive") {
+        await receiveStock(stock.product._id, formData);
+      } else {
+        await adjustStock(stock.product._id, formData);
+      }
+      setStock(null);
+      loadProducts(search);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Unable to save stock.");
     }
   }
 
@@ -92,6 +109,16 @@ function ProductsPage() {
         <button onClick={() => setEditing("new")}>Add product</button>
       )}
 
+      {stock && (
+        <StockForm
+          key={stock.product._id + stock.kind}
+          product={stock.product}
+          kind={stock.kind}
+          onSave={handleStockSave}
+          onCancel={() => setStock(null)}
+        />
+      )}
+
       {products.length === 0 ? (
         <p>No products found.</p>
       ) : (
@@ -123,6 +150,8 @@ function ProductsPage() {
                 </td>
                 <td>
                   <button onClick={() => setEditing(product)}>Edit</button>
+                  <button onClick={() => setStock({ product, kind: "receive" })}>Receive</button>
+                  <button onClick={() => setStock({ product, kind: "adjust" })}>Adjust</button>
                   <button onClick={() => handleArchive(product._id)}>Archive</button>
                 </td>
               </tr>
