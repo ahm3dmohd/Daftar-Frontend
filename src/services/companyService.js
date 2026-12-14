@@ -20,3 +20,37 @@ export async function selectCompany(id) {
     localStorage.setItem('token', response.data.accessToken);
     return response.data.company;
 }
+
+export async function getPublicCompanies() {
+    const response = await api.get('/companies/public');
+    return response.data;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
