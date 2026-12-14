@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import { logout } from "./services/authService";
 import PosPage from "./pages/PosPage";
 import ProductsPage from "./pages/ProductsPage";
+import CategoriesPage from "./pages/CategoriesPage";
 
 
 function App() {
@@ -45,6 +46,10 @@ function App() {
         <Route
           path="/products"
           element={user ? <ProductsPage /> : <Navigate to="/sign-in" />}
+        />
+        <Route
+          path="/categories"
+          element={user ? <CategoriesPage /> : <Navigate to="/sign-in" />}
         />
       </Routes>
     </div>
