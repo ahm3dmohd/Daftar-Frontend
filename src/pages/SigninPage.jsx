@@ -1,19 +1,26 @@
 // src/components/SignInForm/SignInForm.jsx
 
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
-
+import { useEffect, useState } from 'react';
 import { signIn } from '../services/authService';
+import { getPublicCompanies } from '../services/companyService';
 
 
 const SignInForm = ({ setUser }) => {
   const navigate = useNavigate();
   const [error, setError] = useState('');
-  const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState({
+    company_id: '',
     username: '',
     password: '',
   });
+  const [companies, setCompanies] = useState([]);
 
+  useEffect(() => {
+    getPublicCompanies()
+      .then((data) => setCompanies(data))
+      .catch(() => setError('Unable to load companies.'));
+  }, []);
   function handleChange(event){
     setFormData({ ...formData, [event.target.name]: event.target.value });
   }
@@ -35,6 +42,20 @@ const SignInForm = ({ setUser }) => {
       <h1>Sign In</h1>
       <p className='error'>{error}</p>
       <form autoComplete='off' onSubmit={handleSubmit}>
+                <div>
+          <label htmlFor='company_id'>Company:</label>
+          <select
+            id='company_id'
+            name='company_id'
+            value={formData.company_id}
+            onChange={handleChange}
+          >
+            <option value=''>Platform Admin</option>
+            {companies.map((company) => (
+              <option key={company._id} value={company._id}>{company.name}</option>
+            ))}
+          </select>
+        </div>
         <div>
           <label htmlFor='email'>Username:</label>
           <input
