@@ -26,3 +26,15 @@ export async function archiveProduct(id) {
   const { data } = await api.delete(`/products/${id}`);
   return data;
 }
+
+// body: { quantity, reason }
+export async function receiveStock(id, stock) {
+  const { data } = await api.post(`/products/${id}/receive`, stock);
+  return data;
+}
+
+// body: { quantity_delta, reason }, use a negative number to remove stock
+export async function adjustStock(id, stock) {
+  const { data } = await api.post(`/products/${id}/adjust`, stock);
+  return data;
+}
