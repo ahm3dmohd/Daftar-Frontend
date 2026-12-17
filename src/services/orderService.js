@@ -1,7 +1,7 @@
 import api from './api'
 
-export async function getAllOrders() {
-    const response = await api.get('/orders');
+export async function getAllOrders(options) {
+    const response = await api.get('/orders', options);
     return response.data;
 }
 
@@ -12,7 +12,7 @@ export async function getOrderById(id) {
 
 export async function createOrder(orderData) {
     const response = await api.post('/orders', orderData);
-    return response.data;
+    return response.data.order;
 }
 export async function deleteOrder(id) {
     const response = await api.delete(`/orders/${id}`);
@@ -20,6 +20,6 @@ export async function deleteOrder(id) {
 }
 
 export async function generateReceipt(id) {
-    const response = await api.get(`/orders/${id}/receipt`);
+    const response = await api.get(`/orders/${id}/receipt`, { responseType: 'blob' });
     return response.data;
 }

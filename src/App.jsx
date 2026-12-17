@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import Navbar from "./components/Navbar";
 import SignupPage from "./pages/SignupPage";
@@ -7,6 +7,9 @@ import SignInPage from "./pages/SigninPage";
 import Dashboard from "./pages/Dashboard";
 import { logout } from "./services/authService";
 import PosPage from "./pages/PosPage";
+import OrdersPage from "./pages/OrdersPage";
+import SalesPage from "./components/SalesPage";
+import { getCurrentUser } from "./services/temp_services";
 import ProductsPage from "./pages/ProductsPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import StockMovementsPage from "./pages/StockMovementsPage";
@@ -24,26 +27,56 @@ function App() {
 
 
   const [user, setUser] = useState(getUserFromToken());
+  const [account, setAccount] = useState(null);
+
+  function handleSignIn(signedInUser) {
+    setAccount(null);
+    setUser(signedInUser);
+  }
 
   function handleLogout() {
     logout();
+    setAccount(null);
     setUser(null);
+  }
+
+  useEffect(function () {
+    if (!user) return;
+    const controller = new AbortController();
+    getCurrentUser({ signal: controller.signal }).then((data) => {
+      if (!controller.signal.aborted) setAccount(data);
+    });
+    return function () { controller.abort(); };
+  }, [user]);
+
+  const currentAccount = account && user && account.user._id === user._id ? account : null;
+  const accountUser = currentAccount && currentAccount.user;
+  let canUseSales = false;
+  if (accountUser && accountUser.is_active && accountUser.pos_enabled) {
+    const role = accountUser.role;
+    canUseSales = accountUser.is_superuser || Boolean(
+      role && role.is_active && ["cashier", "cashier_manager"].includes(role.code)
+    );
   }
 
   return (
     <div>
-      <Navbar user={user} handleLogout={handleLogout} />
+      <Navbar user={user} canUseSales={canUseSales} handleLogout={handleLogout} />
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/sign-up" element={<SignupPage />} />
-        <Route path="/sign-in" element={<SignInPage setUser={setUser} />} />
+        <Route path="/sign-in" element={<SignInPage setUser={handleSignIn} />} />
         <Route
           path="/dashboard"
           element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
         />
         <Route 
           path="/pos"
-          element={user ? <PosPage user={user} /> : <Navigate to="/sign-in" />}
+          element={user ? <SalesPage account={currentAccount} allowed={canUseSales} Page={PosPage} /> : <Navigate to="/sign-in" />}
+        />
+        <Route
+          path="/orders"
+          element={user ? <SalesPage account={currentAccount} allowed={canUseSales} Page={OrdersPage} /> : <Navigate to="/sign-in" />}
         />
         <Route
           path="/products"
