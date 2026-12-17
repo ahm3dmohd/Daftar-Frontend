@@ -1,9 +1,3 @@
-export function referenceId(value) {
-  if (!value) return "";
-  if (typeof value === "object") return String(value._id);
-  return String(value);
-}
-
 export function calculateCart(lines) {
   let subtotal = 0;
   let tax = 0;
@@ -51,12 +45,4 @@ export function validQuantity(value, stock) {
   return Number.isInteger(quantity) &&
     quantity > 0 &&
     quantity <= stock;
-}
-
-export function errorMessage(error, fallback) {
-  if (error.response && error.response.data && error.response.data.message) {
-    return error.response.data.message;
-  }
-
-  return error.message || fallback;
 }
