@@ -72,8 +72,14 @@ function Signup() {
         </div>
         <div>
           <label htmlFor="currency">Currency:</label>
-          <input type="text" id="currency" name="currency" value={formData.currency} onChange={handleChange} required />
-        </div>
+          <select id="currency" name="currency" value={formData.currency} onChange={handleChange} required>
+            <option value="BHD">Bahraini Dinar (BHD)</option>
+            <option value="SAR">Saudi Riyal (SAR)</option>
+            <option value="AED">UAE Dirham (AED)</option>
+            <option value="KWD">Kuwaiti Dinar (KWD)</option>
+            <option value="OMR">Omani Rial (OMR)</option>
+            <option value="QAR">Qatari Riyal (QAR)</option>
+          </select>        </div>
         <div>
           <label htmlFor="receipt_footer">Receipt Footer:</label>
           <input type="text" id="receipt_footer" name="receipt_footer" value={formData.receipt_footer} onChange={handleChange} required />
