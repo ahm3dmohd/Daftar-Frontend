@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router";
-import { getCompanies } from "../services/authService";
+import { getCompanies } from "../services/companyService";
 
 function AppShell({ user, company, canUsePos, onLogout, onSelectCompany, switchingCompany, error, children }) {
   const [companies, setCompanies] = useState([]);

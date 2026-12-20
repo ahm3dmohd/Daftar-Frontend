@@ -13,6 +13,11 @@ async function signIn(formData){
 
 
 
+async function getCurrentUser(options){
+    const response = await api.get('/auth/me', options)
+    return response.data
+}
+
 function logout(){
 
     localStorage.removeItem("token");
@@ -22,5 +27,6 @@ function logout(){
 export {
   signUp,
   signIn,
+  getCurrentUser,
   logout
 };

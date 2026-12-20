@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router";
-import { selectPosCompany } from "../services/temp_services";
+import { selectCompany } from "../services/companyService";
 
 export default function SalesPage({ account, allowed, Page }) {
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
@@ -8,7 +8,7 @@ export default function SalesPage({ account, allowed, Page }) {
   useEffect(function () {
     if (!account || !allowed || !account.user.is_superuser || !account.company || account.company.status !== "active") return;
     const controller = new AbortController();
-    selectPosCompany(account.company._id, { signal: controller.signal }).then((company) => {
+    selectCompany(account.company._id, { signal: controller.signal }).then((company) => {
       if (!controller.signal.aborted) setSelectedCompanyId(company._id);
     });
     return function () { controller.abort(); };
