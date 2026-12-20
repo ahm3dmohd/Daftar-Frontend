@@ -16,6 +16,7 @@ import StockMovementsPage from "./pages/StockMovementsPage";
 import InventoryDashboardPage from "./pages/InventoryDashboardPage";
 import CompaniesPage from "./pages/CompaniesPage";
 import SettingsPage from "./pages/SettingsPage";
+import EmployeesPage from "./pages/EmployeesPage";
 
 
 function App() {
@@ -104,6 +105,10 @@ function App() {
           path="/settings"
           element={user ? <SettingsPage /> : <Navigate to="/sign-in" />}
         />
+        <Route
+          path="/employees"
+          element={user ? <EmployeesPage account={currentAccount} /> : <Navigate to="/sign-in" />}
+        />        
       </Routes>
     </div>
   );
