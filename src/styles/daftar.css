@@ -166,41 +166,72 @@ td button { min-height: 34px; padding: 4px 12px; font-size: 0.85rem; margin: 2px
 .error:empty { display: none; }
 .status-message { background: var(--success-soft); color: var(--success); border: 1px solid #a7f3d0; border-radius: var(--radius); padding: 12px 14px; }
 
-.pos-page { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
-.pos-page .panel { padding: 8px; margin: 0; }
+/* point of sale screen */
+.pos-page { display: flex; flex-direction: column; gap: 16px; padding: 16px 20px; }
+.pos-page .panel { padding: 16px; margin: 0; }
 .pos-header, .pos-till, .pos-till-controls, .pos-till-form, .pos-till-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 .pos-header h1, .pos-header p, .pos-till h2, .pos-till p { margin: 0; }
-.pos-header h1 { font-size: 1.3rem; }
-.pos-till { font-size: 0.85rem; }
+.pos-header h1 { font-size: 1.5rem; }
+.pos-header p { color: var(--text-muted); }
+.pos-till { font-size: 0.9rem; padding: 12px 16px; }
 .pos-till h2 { font-size: 1rem; }
-.pos-till input { width: 100px; padding: 4px; }
-.pos-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 8px; align-items: stretch; }
+.pos-till-form { margin: 0; }
+.pos-till-form label { flex-direction: row; }
+.pos-till input { width: 120px; }
+.pos-till span { color: var(--text-muted); }
+.pos-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 16px; align-items: stretch; }
 .pos-products, .pos-cart { display: flex; flex-direction: column; min-height: 0; }
-.product-grid, .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
-.product-card, .cart-line { border: 1px solid #000; padding: 12px; }
-.product-card p { margin: 8px 0; }
-.cart-line { margin-bottom: 12px; }
-.cart-line label { display: block; }
-.pos-page button { min-height: 32px; padding: 4px 8px; }
+
+/* category pills */
 .pos-product-header, .pos-categories, .pos-cart-quantity { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.pos-product-header { margin-bottom: 12px; }
+.pos-product-header { margin-bottom: 16px; justify-content: space-between; }
 .pos-product-header h2 { margin: 0; }
-.pos-categories button[aria-pressed="true"] { font-weight: bold; border-width: 2px; }
-.pos-page .product-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); align-content: start; gap: 8px; }
-.pos-page .product-card, .pos-page .cart-line { padding: 8px; }
-.pos-page .product-card h3, .pos-page .cart-line h3 { margin: 0; font-size: 0.95rem; }
-.pos-page .product-card p { margin: 4px 0; font-size: 0.85rem; }
-.pos-cart { gap: 8px; font-size: 0.9rem; }
+.pos-categories button { border-radius: 999px; padding: 6px 16px; min-height: 38px; font-size: 0.9rem; }
+.pos-categories button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+
+/* product cards */
+.product-grid, .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.pos-page .product-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); align-content: start; }
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  transition: transform var(--speed), box-shadow var(--speed), border-color var(--speed);
+}
+.product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--primary); }
+.product-card h3 { margin: 0; font-size: 0.98rem; }
+.product-card p { margin: 0; font-weight: 700; color: var(--primary); }
+.product-card button { margin-top: auto; background: var(--primary-soft); border-color: transparent; color: var(--primary); font-weight: 600; min-height: 38px; }
+.product-card button:hover:not(:disabled) { background: var(--primary); color: #fff; }
+
+/* cart */
+.pos-cart { gap: 12px; font-size: 0.92rem; }
 .pos-cart h2 { margin: 0; }
-.pos-cart p { margin: 8px 0; }
-.pos-cart .cart-line { margin-bottom: 8px; }
-.pos-cart .field { margin-bottom: 8px; }
-.pos-cart .pos-cart-quantity input { width: 65px; padding: 4px; }
-.pos-checkout { flex-shrink: 0; border-top: 1px solid #000; padding-top: 8px; }
-.pos-totals { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
+.pos-cart p { margin: 6px 0; }
+.pos-cart > .page-header button { background: none; border-color: transparent; color: var(--danger); box-shadow: none; }
+.cart-line { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.cart-line h3 { margin: 0; font-size: 0.95rem; }
+.cart-line p, .cart-line span { color: var(--text-muted); font-size: 0.85rem; }
+.cart-line .page-header button { min-height: 32px; padding: 2px 10px; font-size: 0.8rem; color: var(--danger); }
+.cart-line label { display: block; font-weight: 600; }
+.pos-cart .pos-cart-quantity input { width: 72px; min-height: 36px; padding: 4px 8px; }
+.pos-cart-items > p { text-align: center; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: 12px; padding: 24px 12px; }
+
+/* totals and payment */
+.pos-checkout { flex-shrink: 0; background: var(--surface-soft); border-radius: 12px; padding: 14px; }
+.pos-totals { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; color: var(--text-muted); }
 .pos-totals p { margin: 0; }
-.pos-payment .field { grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr); align-items: center; gap: 8px; }
+.pos-totals p:last-child { flex-basis: 100%; font-size: 1.3rem; color: var(--text); text-align: right; }
+.pos-payment { display: grid; gap: 8px; margin: 0; }
+.pos-payment .field { grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr); align-items: center; gap: 8px; margin-bottom: 0; flex-direction: row; }
 .pos-payment input, .pos-payment select, .pos-payment > button { width: 100%; min-width: 0; }
+.pos-payment > button { min-height: 52px; font-size: 1.05rem; font-weight: 700; border-radius: 12px; }
+
+/* on big screens the POS fills the window and only the lists scroll */
 .pos-page > .pos-header, .pos-page > .pos-till, .pos-products > :not(.product-grid), .pos-cart > .page-header { flex-shrink: 0; }
 @media (min-width: 901px) and (min-height: 550px) {
   #root > div:has(> .pos-page) { height: 100dvh; display: flex; flex-direction: column; }
@@ -209,6 +240,7 @@ td button { min-height: 34px; padding: 4px 12px; font-size: 0.85rem; margin: 2px
   .pos-columns { flex: 1; min-height: 0; }
   .pos-products .product-grid, .pos-cart-items { flex: 1; min-height: 0; overflow-y: auto; }
 }
+
 .orders-page { padding: 12px; }
 .orders-page button { min-height: 32px; padding: 4px 8px; }
 .orders-page .orders-table { overflow-x: auto; }
