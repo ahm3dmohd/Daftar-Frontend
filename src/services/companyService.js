@@ -1,7 +1,7 @@
 import api from './api'
 
-export async function getCompanies() {
-    const response = await api.get('/companies');
+export async function getCompanies(options) {
+    const response = await api.get('/companies', options);
     return response.data;
 }
 
@@ -15,8 +15,17 @@ export async function archiveCompany(id) {
     return response.data;
 }
 
-export async function selectCompany(id) {
-    const response = await api.post(`/companies/${id}/select`);
+export async function selectCompany(id, options = {}) {
+    const token = localStorage.getItem('token');
+    const response = await api.post(`/companies/${id}/select`, {}, options);
+
+    if (options.signal && options.signal.aborted) {
+        throw new Error('Company selection was cancelled.');
+    }
+    if (localStorage.getItem('token') !== token) {
+        throw new Error('Your session changed. Please sign in again.');
+    }
+
     localStorage.setItem('token', response.data.accessToken);
     return response.data.company;
 }
