@@ -14,6 +14,8 @@ import ProductsPage from "./pages/ProductsPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import StockMovementsPage from "./pages/StockMovementsPage";
 import InventoryDashboardPage from "./pages/InventoryDashboardPage";
+import CompaniesPage from "./pages/CompaniesPage";
+import SettingsPage from "./pages/SettingsPage";
 
 
 function App() {
@@ -93,6 +95,14 @@ function App() {
         <Route
           path="/inventory"
           element={user ? <InventoryDashboardPage /> : <Navigate to="/sign-in" />}
+        />
+                <Route
+          path="/companies"
+          element={user ? <CompaniesPage /> : <Navigate to="/sign-in" />}
+        />
+        <Route
+          path="/settings"
+          element={user ? <SettingsPage /> : <Navigate to="/sign-in" />}
         />
       </Routes>
     </div>

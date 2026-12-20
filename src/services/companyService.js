@@ -26,6 +26,16 @@ export async function getPublicCompanies() {
     return response.data;
 }
 
+export async function getCompanySettings() {
+    const response = await api.get('/company-settings');
+    return response.data;
+}
+
+export async function updateCompanySettings(formData) {
+    const response = await api.patch('/company-settings', formData);
+    return response.data;
+}
+
 
 
 
