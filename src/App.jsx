@@ -60,11 +60,14 @@ function App() {
       role && role.is_active && ["cashier", "cashier_manager"].includes(role.code)
     );
   }
+    const isAdmin = Boolean(accountUser && accountUser.is_superuser);
+  const canManageEmployees = isAdmin || Boolean(
+    accountUser && accountUser.role && ["cashier_manager", "inventory_manager"].includes(accountUser.role.code)
+  );
 
   return (
     <div>
-      <Navbar user={user} canUseSales={canUseSales} handleLogout={handleLogout} />
-      <Routes>
+      <Navbar user={user} canUseSales={canUseSales} isAdmin={isAdmin} canManageEmployees={canManageEmployees} handleLogout={handleLogout} />      <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/sign-up" element={<SignupPage />} />
         <Route path="/sign-in" element={<SignInPage setUser={handleSignIn} />} />
