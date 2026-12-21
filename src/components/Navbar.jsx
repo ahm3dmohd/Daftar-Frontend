@@ -1,30 +1,51 @@
-import { Link } from 'react-router'
+import { Link } from "react-router";
 
-function Navbar({ user, canUseSales, isAdmin, canManageEmployees, handleLogout }) {
+export default function Navbar({ user, permissions, handleLogout }) {
   return (
     <nav>
-      <Link to='/'>Homepage</Link>
-      {user 
-      ? 
-      (<>
-        <Link to='/dashboard'>Dashboard</Link>
-        {canUseSales && <Link to='/pos'>POS</Link>}
-        {canUseSales && <Link to='/orders'>Orders</Link>}
-        <Link to='/products'>Products</Link>
-        <Link to='/categories'>Categories</Link>
-        <Link to='/stock-movements'>Stock Movements</Link>
-        <Link to='/inventory'>Inventory</Link>
-                {isAdmin && <Link to='/companies'>Companies</Link>}
-        {isAdmin && <Link to='/settings'>Settings</Link>}
-        {canManageEmployees && <Link to='/employees'>Employees</Link>}
-      <button onClick={handleLogout}>Sign Out</button>
-      </>) : 
-      (<>
-        <Link to='/sign-up'>Sign Up</Link>
-        <Link to='/sign-in'>Sign In</Link>
-      </>)}
-    </nav>
-  )
-}
+      <Link to="/">Homepage</Link>
 
-export default Navbar
+      {user ? (
+        <>
+          <Link to="/dashboard">Dashboard</Link>
+
+          {permissions.canUseSales && <Link to="/pos">POS</Link>}
+          {permissions.canUseSales && <Link to="/orders">Orders</Link>}
+
+          {permissions.canViewCatalog && (
+            <>
+              <Link to="/products">Products</Link>
+              <Link to="/categories">Categories</Link>
+            </>
+          )}
+
+          {permissions.canViewInventory && (
+            <>
+              <Link to="/stock-movements">Stock Movements</Link>
+              <Link to="/inventory">Inventory</Link>
+            </>
+          )}
+
+          {permissions.canViewEmployees && (
+            <Link to="/employees">Employees</Link>
+          )}
+
+          {permissions.canManageCompanies && (
+            <Link to="/companies">Companies</Link>
+          )}
+
+          {permissions.canManageSettings && (
+            <Link to="/settings">Settings</Link>
+          )}
+
+          <button onClick={handleLogout}>Sign Out</button>
+        </>
+      ) : (
+        <>
+          <Link to="/sign-up">Sign Up</Link>
+          <Link to="/sign-in">Sign In</Link>
+        </>
+      )}
+    </nav>
+  );
+}

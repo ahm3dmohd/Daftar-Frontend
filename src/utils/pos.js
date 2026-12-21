@@ -1,9 +1,15 @@
-export function calculateCart(lines) {
+export function getCurrencyDigits(currency = "SAR") {
+  return new Intl.NumberFormat("en", { style: "currency", currency })
+    .resolvedOptions().maximumFractionDigits;
+}
+
+export function calculateCart(lines, currency = "SAR") {
+  const factor = 10 ** getCurrencyDigits(currency);
   let subtotal = 0;
   let tax = 0;
 
   const items = lines.map(function (line) {
-    const amount = Math.round(line.price * 100) * Number(line.quantity);
+    const amount = Math.round(line.price * factor) * Number(line.quantity);
     const lineTax = Math.round(amount * line.tax_rate / 100);
 
     subtotal += amount;
@@ -11,15 +17,15 @@ export function calculateCart(lines) {
 
     return {
       ...line,
-      line_total: (amount + lineTax) / 100,
+      line_total: (amount + lineTax) / factor,
     };
   });
 
   return {
     items,
-    subtotal: subtotal / 100,
-    tax: tax / 100,
-    total: (subtotal + tax) / 100,
+    subtotal: subtotal / factor,
+    tax: tax / factor,
+    total: (subtotal + tax) / factor,
   };
 }
 
@@ -30,13 +36,14 @@ export function formatMoney(value, currency = "SAR") {
   }).format(value);
 }
 
-export function validCash(value) {
+export function validCash(value, currency = "SAR") {
   const amount = Number(value);
+  const digits = getCurrencyDigits(currency);
 
-  return value !== "" &&
+  return value !== "" && value !== null && value !== undefined &&
     Number.isFinite(amount) &&
     amount >= 0 &&
-    Number(amount.toFixed(2)) === amount;
+    Number(amount.toFixed(digits)) === amount;
 }
 
 export function validQuantity(value, stock) {

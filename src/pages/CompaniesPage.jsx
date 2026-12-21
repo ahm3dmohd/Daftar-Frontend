@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCompanies, updateCompanyStatus, archiveCompany, selectCompany } from "../services/companyService";
 
-function CompaniesPage() {
+function CompaniesPage({ onCompanySelected, onCompanyUpdated }) {
   const [companies, setCompanies] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -15,6 +15,7 @@ function CompaniesPage() {
   async function handleStatus(id, status) {
     try {
       const updated = await updateCompanyStatus(id, status);
+      onCompanyUpdated(updated);
       setCompanies(companies.map((company) => (company._id === id ? updated : company)));
       setError("");
     } catch (err) {
@@ -22,19 +23,27 @@ function CompaniesPage() {
     }
   }
 
-  async function handleArchive(id) {
-    try {
-      await archiveCompany(id);
-      setCompanies(companies.map((company) => (company._id === id ? { ...company, status: "archived" } : company)));
-      setError("");
-    } catch (err) {
-      setError(err?.response?.data?.message || "Unable to archive company.");
-    }
+async function handleArchive(company) {
+  try {
+    await archiveCompany(company._id);
+
+    const updated = { ...company, status: "archived" };
+
+    setCompanies(companies.map(function (item) {
+      return item._id === company._id ? updated : item;
+    }));
+
+    onCompanyUpdated(updated);
+    setError("");
+  } catch {
+    setError("Unable to archive company.");
   }
+}
 
   async function handleSelect(id) {
     try {
       const company = await selectCompany(id);
+      onCompanySelected(company);
       setMessage(`You are now working in ${company.name}.`);
       setError("");
     } catch (err) {
@@ -79,7 +88,7 @@ function CompaniesPage() {
                     <button onClick={() => handleStatus(company._id, "suspended")}>Suspend</button>
                   )}
                   {company.status !== "archived" && (
-                    <button onClick={() => handleArchive(company._id)}>Archive</button>
+                    <button onClick={() => handleArchive(company)}>Archive</button>
                   )}
                   {company.status === "active" && (
                     <button onClick={() => handleSelect(company._id)}>Select</button>

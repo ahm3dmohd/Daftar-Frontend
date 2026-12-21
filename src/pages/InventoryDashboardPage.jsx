@@ -21,7 +21,7 @@ function InventoryDashboardPage() {
 
       <p>Products: {dashboard.total_products}</p>
       <p>Units in stock: {dashboard.total_units}</p>
-      <p>Stock value (SAR): {dashboard.stock_value.toFixed(2)}</p>
+      <p>Stock value: {dashboard.stock_value.toFixed(2)}</p>
 
       <h2>Low stock</h2>
       {dashboard.low_stock.length === 0 ? (
