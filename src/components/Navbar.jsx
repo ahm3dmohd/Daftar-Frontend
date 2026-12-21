@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-function Navbar({ user, canUseSales, handleLogout }) {
+function Navbar({ user, canUseSales, isAdmin, canManageEmployees, handleLogout }) {
   return (
     <nav>
       <Link to='/'>Homepage</Link>
@@ -14,6 +14,9 @@ function Navbar({ user, canUseSales, handleLogout }) {
         <Link to='/categories'>Categories</Link>
         <Link to='/stock-movements'>Stock Movements</Link>
         <Link to='/inventory'>Inventory</Link>
+                {isAdmin && <Link to='/companies'>Companies</Link>}
+        {isAdmin && <Link to='/settings'>Settings</Link>}
+        {canManageEmployees && <Link to='/employees'>Employees</Link>}
       <button onClick={handleLogout}>Sign Out</button>
       </>) : 
       (<>
