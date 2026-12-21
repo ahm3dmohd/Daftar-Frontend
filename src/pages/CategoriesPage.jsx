@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getCategories, createCategory, updateCategory, archiveCategory } from "../services/categoryService";
 import CategoryForm from "../components/CategoryForm";
 
-function CategoriesPage() {
+function CategoriesPage({ permissions }) {
   const [categories, setCategories] = useState([]);
   const [error, setError] = useState("");
   // null = no form, "new" = add form, a category = edit form
@@ -26,6 +26,7 @@ function CategoriesPage() {
   }, []);
 
   async function handleSave(formData) {
+    if (!permissions.canManageCatalog) return;
     try {
       if (editing === "new") {
         await createCategory(formData);
@@ -40,6 +41,7 @@ function CategoriesPage() {
   }
 
   async function handleArchive(id) {
+    if (!permissions.canManageCatalog) return;
     try {
       await archiveCategory(id);
       loadCategories();
@@ -54,16 +56,17 @@ function CategoriesPage() {
 
       {error && <p>{error}</p>}
 
-      {editing ? (
-        <CategoryForm
-          // key resets the form when we switch to another category
-          key={editing === "new" ? "new" : editing._id}
-          category={editing === "new" ? null : editing}
-          onSave={handleSave}
-          onCancel={() => setEditing(null)}
-        />
-      ) : (
-        <button onClick={() => setEditing("new")}>Add category</button>
+      {permissions.canManageCatalog && (
+        editing ? (
+          <CategoryForm
+            key={editing === "new" ? "new" : editing._id}
+            category={editing === "new" ? null : editing}
+            onSave={handleSave}
+            onCancel={() => setEditing(null)}
+          />
+        ) : (
+          <button onClick={() => setEditing("new")}>Add category</button>
+        )
       )}
 
       {categories.length === 0 ? (
@@ -74,7 +77,7 @@ function CategoriesPage() {
             <tr>
               <th>Name</th>
               <th>Code</th>
-              <th></th>
+              {permissions.canManageCatalog && <th>Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -82,10 +85,12 @@ function CategoriesPage() {
               <tr key={category._id}>
                 <td>{category.name}</td>
                 <td>{category.code}</td>
-                <td>
-                  <button onClick={() => setEditing(category)}>Edit</button>
-                  <button onClick={() => handleArchive(category._id)}>Archive</button>
-                </td>
+                {permissions.canManageCatalog && (
+                  <td>
+                    <button onClick={() => setEditing(category)}>Edit</button>
+                    <button onClick={() => handleArchive(category._id)}>Archive</button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

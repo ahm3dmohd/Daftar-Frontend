@@ -50,7 +50,7 @@ const SignInForm = ({ setUser }) => {
             value={formData.company_id}
             onChange={handleChange}
           >
-            <option value=''>Platform Admin</option>
+            <option value="">Platform Admin</option>
             {companies.map((company) => (
               <option key={company._id} value={company._id}>{company.name}</option>
             ))}

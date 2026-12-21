@@ -3,13 +3,13 @@ import { getEmployees, createEmployee, updateEmployee, updateEmployeeStatus, get
 import EmployeeForm from "../components/EmployeeForm";
 
 
-function EmployeesPage({ account }) {
+function EmployeesPage({ permissions }) {
   const [employees, setEmployees] = useState([]);
   const [roles, setRoles] = useState([]);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(null);
 
-  const isAdmin = account?.user?.is_superuser;
+  const isAdmin = permissions.canEditEmployees;
 
   async function loadEmployees() {
     try {
@@ -32,6 +32,7 @@ function EmployeesPage({ account }) {
   }, []);
 
   async function handleSave(formData) {
+    if (!permissions.canEditEmployees) return;
     try {
       if (editing === "new") {
         await createEmployee(formData);

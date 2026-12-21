@@ -9,13 +9,13 @@ const paymentNames = {
   benefit_pay: "BenefitPay",
 };
 
-export default function OrdersPage({ user, company }) {
+export default function OrdersPage({ company, permissions }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const detailsDialog = useRef(null);
-  const canArchive = user.is_superuser || user.role.code === "cashier_manager";
+  const canArchive = permissions.canArchiveOrders;
 
   async function loadOrders() {
     try {
