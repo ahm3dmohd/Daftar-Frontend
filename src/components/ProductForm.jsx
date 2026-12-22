@@ -55,12 +55,12 @@ function ProductForm({ product, categories, onSave, onCancel }) {
       </label>
 
       <label>
-        Cost (SAR)
+        Cost
         <input name="cost" type="number" min="0" step="0.01" value={formData.cost} onChange={handleChange} required />
       </label>
 
       <label>
-        Price (SAR)
+        Price 
         <input name="price" type="number" min="0" step="0.01" value={formData.price} onChange={handleChange} required />
       </label>
 

@@ -3,10 +3,12 @@ import { getProducts } from "../services/productService";
 import { getCategories } from "../services/categoryService";
 import { getAllPosSessions, createPosSession, closePosSession } from "../services/posServices";
 import { createOrder, generateReceipt } from "../services/orderService";
-import { calculateCart, formatMoney, validCash, validQuantity } from "../utils/pos";
+import { calculateCart, formatMoney, getCurrencyDigits, validCash, validQuantity } from "../utils/pos";
 
 export default function PosPage({ user, company }) {
   const currency = company.currency;
+  const factor = 10 ** getCurrencyDigits(currency);
+  const cashStep = 1 / factor;
   const storageKey = "daftar-pos:" + user._id + ":" + company._id;
   const [cart, setCart] = useState(function () {
     const saved = sessionStorage.getItem(storageKey);
@@ -31,14 +33,14 @@ export default function PosPage({ user, company }) {
   const activeSession = sessions.find(function (session) {
     return session.status === "opened" && session.open_by_id === user._id;
   });
-  const totals = calculateCart(cart);
+  const totals = calculateCart(cart, currency);
   const invalidCart = cart.some(function (line) {
     const product = products.find(function (item) { return item._id === line.product_id; });
     return !product || !validQuantity(line.quantity, product.quantity) ||
       product.price !== line.price || product.tax_rate !== line.tax_rate;
   });
   const validPayment = paymentMethod !== "cash" ||
-    (validCash(cash) && Math.round(Number(cash) * 100) >= Math.round(totals.total * 100));
+    (validCash(cash, currency) && Math.round(Number(cash) * factor) >= Math.round(totals.total * factor));
   const locked = busy || loading;
   const canCheckout = !locked && activeSession && cart.length > 0 && !invalidCart && validPayment;
   const filteredProducts = products.filter(function (product) {
@@ -91,7 +93,7 @@ export default function PosPage({ user, company }) {
 
   async function openSession(event) {
     event.preventDefault();
-    if (locked || activeSession || !validCash(openingCash)) return;
+    if (locked || activeSession || !validCash(openingCash, currency)) return;
     setBusy(true);
     try {
       const session = await createPosSession(Number(openingCash));
@@ -105,7 +107,7 @@ export default function PosPage({ user, company }) {
 
   async function closeSession(event) {
     event.preventDefault();
-    if (locked || !activeSession || cart.length > 0 || !validCash(closingCash)) return;
+    if (locked || !activeSession || cart.length > 0 || !validCash(closingCash, currency)) return;
     setBusy(true);
     try {
       const session = await closePosSession(activeSession._id, Number(closingCash));
@@ -187,14 +189,14 @@ export default function PosPage({ user, company }) {
           <p>Open · Opening cash: {formatMoney(activeSession.opening_cash, currency)}</p>
           <form onSubmit={closeSession} className="pos-till-form">
             <label htmlFor="closing-cash">Closing cash</label>
-            <input id="closing-cash" type="number" min="0" step="0.01" required value={closingCash} disabled={locked} onChange={function (event) { setClosingCash(event.target.value); }} />
-            <button disabled={locked || cart.length > 0 || !validCash(closingCash)}>Close till</button>
+            <input id="closing-cash" type="number" min="0" step={cashStep} required value={closingCash} disabled={locked} onChange={function (event) { setClosingCash(event.target.value); }} />
+            <button disabled={locked || cart.length > 0 || !validCash(closingCash, currency)}>Close till</button>
           </form>
           {cart.length > 0 && <span>Finish or clear the sale before closing.</span>}
         </div> : <form onSubmit={openSession} className="pos-till-form">
           <label htmlFor="opening-cash">Opening cash</label>
-          <input id="opening-cash" type="number" min="0" step="0.01" required value={openingCash} disabled={locked} onChange={function (event) { setOpeningCash(event.target.value); }} />
-          <button disabled={locked || !validCash(openingCash)}>Open till</button>
+          <input id="opening-cash" type="number" min="0" step={cashStep} required value={openingCash} disabled={locked} onChange={function (event) { setOpeningCash(event.target.value); }} />
+          <button disabled={locked || !validCash(openingCash, currency)}>Open till</button>
           <span>Open your till before adding products.</span>
         </form>}
         {closedSession && <div className="pos-till-summary">
@@ -274,7 +276,7 @@ export default function PosPage({ user, company }) {
               {paymentMethod === "cash" ? <>
                 <div className="field">
                   <label htmlFor="cash-received">Cash received</label>
-                  <input id="cash-received" type="number" min="0" step="0.01" required value={cash} disabled={locked} onChange={function (event) { setCash(event.target.value); }} />
+                  <input id="cash-received" type="number" min="0" step={cashStep} required value={cash} disabled={locked} onChange={function (event) { setCash(event.target.value); }} />
                 </div>
                 <p>Change: {formatMoney(Math.max(0, Number(cash) - totals.total), currency)}</p>
               </> : <p>Confirm payment on your terminal before completing the order.</p>}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCompanySettings, updateCompanySettings } from "../services/companyService";
 
-function SettingsPage() {
+function SettingsPage({ onCompanyUpdated }) {
   const [companyName, setCompanyName] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -37,7 +37,8 @@ function SettingsPage() {
     event.preventDefault();
     try {
       setSubmitting(true);
-      await updateCompanySettings(formData);
+      const updated = await updateCompanySettings(formData);
+      onCompanyUpdated(updated);
       setMessage("Settings saved.");
     } catch (err) {
       setError(err?.response?.data?.message || "Unable to save settings.");

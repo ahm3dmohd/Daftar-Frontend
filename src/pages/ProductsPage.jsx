@@ -4,7 +4,7 @@ import { getCategories } from "../services/categoryService";
 import ProductForm from "../components/ProductForm";
 import StockForm from "../components/StockForm";
 
-function ProductsPage() {
+function ProductsPage({ permissions, company }) {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
@@ -41,6 +41,7 @@ function ProductsPage() {
   }
 
   async function handleSave(formData) {
+    if (!permissions.canManageCatalog) return;
     try {
       if (editing === "new") {
         await createProduct(formData);
@@ -55,6 +56,8 @@ function ProductsPage() {
   }
 
   async function handleStockSave(formData) {
+    if (stock.kind === "receive" && !permissions.canReceiveStock) return;
+    if (stock.kind === "adjust" && !permissions.canManageCatalog) return;
     try {
       if (stock.kind === "receive") {
         await receiveStock(stock.product._id, formData);
@@ -69,6 +72,7 @@ function ProductsPage() {
   }
 
   async function handleArchive(id) {
+    if (!permissions.canManageCatalog) return;
     try {
       await archiveProduct(id);
       loadProducts(search);
@@ -96,28 +100,32 @@ function ProductsPage() {
 
       {error && <p>{error}</p>}
 
-      {editing ? (
-        <ProductForm
-          // key resets the form when we switch to another product
-          key={editing === "new" ? "new" : editing._id}
-          product={editing === "new" ? null : editing}
-          categories={categories}
-          onSave={handleSave}
-          onCancel={() => setEditing(null)}
-        />
-      ) : (
-        <button onClick={() => setEditing("new")}>Add product</button>
+      {permissions.canManageCatalog && (
+        editing ? (
+          <ProductForm
+            key={editing === "new" ? "new" : editing._id}
+            product={editing === "new" ? null : editing}
+            categories={categories}
+            onSave={handleSave}
+            onCancel={() => setEditing(null)}
+          />
+        ) : (
+          <button onClick={() => setEditing("new")}>Add product</button>
+        )
       )}
 
-      {stock && (
-        <StockForm
-          key={stock.product._id + stock.kind}
-          product={stock.product}
-          kind={stock.kind}
-          onSave={handleStockSave}
-          onCancel={() => setStock(null)}
-        />
-      )}
+      {stock &&
+        (stock.kind === "receive"
+          ? permissions.canReceiveStock
+          : permissions.canManageCatalog) && (
+          <StockForm
+            key={stock.product._id + stock.kind}
+            product={stock.product}
+            kind={stock.kind}
+            onSave={handleStockSave}
+            onCancel={() => setStock(null)}
+          />
+        )}
 
       {products.length === 0 ? (
         <p>No products found.</p>
@@ -128,11 +136,13 @@ function ProductsPage() {
               <th>Name</th>
               <th>SKU</th>
               <th>Category</th>
-              {showCost && <th>Cost (SAR)</th>}
-              <th>Price (SAR)</th>
+              {showCost && <th>Cost ({company.currency})</th>}
+              <th>Price ({company.currency})</th>
               <th>Tax %</th>
               <th>Quantity</th>
-              <th></th>
+              {(permissions.canManageCatalog || permissions.canReceiveStock) && (
+                <th>Actions</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -148,12 +158,30 @@ function ProductsPage() {
                   {product.quantity}
                   {product.quantity <= product.reorder_level && " (low)"}
                 </td>
-                <td>
-                  <button onClick={() => setEditing(product)}>Edit</button>
-                  <button onClick={() => setStock({ product, kind: "receive" })}>Receive</button>
-                  <button onClick={() => setStock({ product, kind: "adjust" })}>Adjust</button>
-                  <button onClick={() => handleArchive(product._id)}>Archive</button>
-                </td>
+                {(permissions.canManageCatalog || permissions.canReceiveStock) && (
+                  <td>
+                    {permissions.canManageCatalog && (
+                      <button onClick={() => setEditing(product)}>Edit</button>
+                    )}
+
+                    {permissions.canReceiveStock && (
+                      <button onClick={() => setStock({ product, kind: "receive" })}>
+                        Receive
+                      </button>
+                    )}
+
+                    {permissions.canManageCatalog && (
+                      <>
+                        <button onClick={() => setStock({ product, kind: "adjust" })}>
+                          Adjust
+                        </button>
+                        <button onClick={() => handleArchive(product._id)}>
+                          Archive
+                        </button>
+                      </>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
