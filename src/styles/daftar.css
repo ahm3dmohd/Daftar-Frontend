@@ -123,6 +123,32 @@ form:has(> h2), table, .panel { animation: fade-up 300ms var(--ease); }
 #root > div > :not(nav):not(.pos-page) { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
 main > h1:first-child { margin-top: 0; }
 
+.welcome {
+  min-height: calc(100svh - 72px);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  background: radial-gradient(ellipse at center, var(--surface) 0%, transparent 70%);
+}
+.welcome svg { box-shadow: var(--shadow-hover); border-radius: 21px; }
+.welcome h1 {
+  margin: 24px 0 16px;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.welcome h1 span { color: var(--primary-dark); }
+.welcome p {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
 /* forms */
 form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
 form > div, form label { display: flex; flex-direction: column; gap: 6px; }

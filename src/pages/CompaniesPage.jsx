@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCompanies, updateCompanyStatus, archiveCompany, selectCompany } from "../services/companyService";
 
-function CompaniesPage({ onCompanySelected, onCompanyUpdated }) {
+function CompaniesPage({ company: selectedCompany, onCompanySelected, onCompanyUpdated }) {
   const [companies, setCompanies] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -90,7 +90,7 @@ async function handleArchive(company) {
                   {company.status !== "archived" && (
                     <button onClick={() => handleArchive(company)}>Archive</button>
                   )}
-                  {company.status === "active" && (
+                  {company.status === "active" && company._id !== selectedCompany?._id && (
                     <button onClick={() => handleSelect(company._id)}>Select</button>
                   )}
                 </td>
