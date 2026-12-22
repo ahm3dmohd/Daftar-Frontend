@@ -18,7 +18,13 @@ const SignInForm = ({ setUser }) => {
 
   useEffect(() => {
     getPublicCompanies()
-      .then((data) => setCompanies(data))
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          setError('Unexpected response from the company API. Check the API address.');
+          return;
+        }
+        setCompanies(data);
+      })
       .catch(() => setError('Unable to load companies.'));
   }, []);
   function handleChange(event){
@@ -57,7 +63,7 @@ const SignInForm = ({ setUser }) => {
           </select>
         </div>
         <div>
-          <label htmlFor='email'>Username:</label>
+          <label htmlFor='username'>Username:</label>
           <input
             type='text'
             autoComplete='off'

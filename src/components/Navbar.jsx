@@ -22,7 +22,6 @@ export default function Navbar({ user, permissions, handleLogout }) {
           {permissions.canViewInventory && (
             <>
               <Link to="/stock-movements">Stock Movements</Link>
-              <Link to="/inventory">Inventory</Link>
             </>
           )}
 

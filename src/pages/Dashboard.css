@@ -1,0 +1,51 @@
+.dashboard header, .dash-row, .dash-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dash-heading { padding: 4px 0 8px; }
+.dash-heading small { color: var(--text-muted); overflow-wrap: anywhere; }
+.dash-heading h1 { margin: 0 0 3px; font-size: 1.65rem; letter-spacing: -.025em; }
+.dash-actions { justify-content: flex-start; gap: 6px 20px; }
+.dash-actions a {
+  color: var(--text);
+  padding: 10px 0;
+  font-size: .9rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.dash-actions a:hover { color: var(--primary-dark); text-decoration: underline; }
+.dash-actions .dash-pos {
+  background: var(--primary-dark);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 6px;
+}
+.dash-actions .dash-pos:hover { background: #103d2c; color: white; text-decoration: none; }
+.dash-metrics, .dash-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.dash-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dashboard .panel { margin: 0; padding: 22px; }
+.dash-metrics dt, .dash-row small { color: var(--text-muted); font-size: .9rem; }
+.dash-metrics dd { margin: 6px 0 0; font-size: 2rem; font-weight: 700; overflow-wrap: anywhere; }
+.dash-metrics dd { color: var(--primary-dark); }
+.dash-metrics div:last-child dd { color: var(--warning); }
+.dashboard .panel header { margin-bottom: 14px; }
+.dashboard h2 { margin: 0; }
+.dash-row { border-top: 1px solid var(--border); padding: 12px 0; overflow-wrap: anywhere; font-weight: 500; }
+.dash-row small { display: block; margin-top: 3px; font-weight: 400; }
+.dash-row strong { font-size: .9rem; }
+.dash-row .remaining, .dash-row .empty { padding: 4px 10px; border-radius: 20px; }
+.dash-row .remaining { color: var(--warning); background: var(--warning-soft); }
+.dash-row .empty { color: var(--danger); background: var(--danger-soft); }
+@media (max-width: 580px) {
+  .dash-metrics, .dash-columns { gap: 8px; }
+  .dashboard .panel { padding: 12px; }
+  .dash-metrics dt { font-size: .8rem; min-height: 3em; }
+  .dash-metrics dd { font-size: 1.4rem; }
+}

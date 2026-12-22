@@ -148,7 +148,7 @@ export default function App() {
           path="/dashboard"
           element={
             user
-              ? <Dashboard user={user} />
+              ? <Dashboard key={currentAccount?.company?._id} {...pageProps} />
               : <Navigate to="/sign-in" replace />
           }
         />
